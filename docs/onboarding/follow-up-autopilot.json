@@ -1,0 +1,26 @@
+{
+  "name": "follow_up_autopilot",
+  "description": "Writes prospect follow-ups and replies through the user's Gmail connector as drafts or sent messages, within the caps the user set.",
+  "skill": "follow-up-autopilot",
+  "schedule": "interval",
+  "interval_minutes": 180,
+  "active_hours": {
+    "start": "08:00",
+    "end": "17:00",
+    "timezone": "user_configured"
+  },
+  "config": {
+    "mcp_tools": [
+      "get_follow_up_queue",
+      "get_email_context",
+      "record_follow_up_action"
+    ],
+    "settings_tool": "set_follow_up_automation",
+    "default_mode": "draft",
+    "send_requires_explicit_opt_in": true,
+    "email_query": "all_configured_providers",
+    "prompt_style": "non_blocking",
+    "prompt": "Run my CloseDeals follow-up autopilot.\n\n1. Call get_follow_up_queue. If mode is off or candidates is empty, stop quietly. Work only the candidates returned and never more than limits.this_run.\n2. Call get_company_hub and read connector_expectations for the email provider/account inventory. Discover the exact loaded Gmail tools for searching, reading a full thread, saving a draft, and sending. Use only tools that are actually loaded.\n3. For each candidate: call get_email_context with its contact_id and an intent of follow_up or reply, then read the full email thread with the loaded Gmail reader (use thread_id when present, otherwise search by the contact's address). If the prospect has already been answered, asked to stop, is out of office, or the thread changed since the queue was built, do not write anything and call record_follow_up_action with action skipped and a short reason.\n4. Otherwise write the message in my voice using the voice profile and the thread: short, specific to this person and deal, one clear next step, no invented facts, no attachments, and no mention of AI or automation. For kind reply, answer what they wrote. For kind follow_up, add something new instead of asking if they saw the last one.\n5. Deliver it as the queue instructions say. In draft mode save a Gmail draft threaded to the conversation and never send. In send mode send it through the loaded Gmail send action threaded to the conversation; if the send is refused or approval is not available in this run, save a draft instead and record drafted.\n6. Right after each message, call record_follow_up_action with contact_id, deal_id, action drafted, sent, or skipped, kind, subject, body_preview, thread_id, and draft_id or message_id.\n\nReport only what was drafted or sent, who it was for, and anything that needs my decision. Stay silent when there was nothing to do."
+  },
+  "prompt_contract_version": "2026-10-12-follow-up-autopilot-v1"
+}

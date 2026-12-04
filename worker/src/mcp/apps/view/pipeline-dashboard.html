@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pipeline Command Center</title>
+    <script type="module" src="./pipeline-dashboard.ts"></script>
+  </head>
+  <body>
+    <main class="dashboard" aria-busy="true">
+      <header class="header">
+        <div>
+          <p class="eyebrow">CLOSEDEALS</p>
+          <h1>Pipeline Command Center</h1>
+          <p id="subtitle" class="subtitle">Loading current pipeline intelligence...</p>
+        </div>
+        <button id="refresh" class="button secondary" type="button" aria-label="Refresh pipeline data" disabled>Refresh</button>
+      </header>
+      <section id="toolbar" class="toolbar" aria-label="Pipeline filters" hidden>
+        <label class="filter" for="product-filter">Business
+          <select id="product-filter" disabled></select>
+        </label>
+      </section>
+      <p id="error" class="notice error" role="alert" aria-live="assertive" aria-atomic="true" hidden></p>
+      <p id="selection-feedback" class="notice selection-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <p id="selection-error" class="notice error selection-error" role="alert" aria-live="assertive" aria-atomic="true" hidden></p>
+      <p id="refresh-feedback" class="notice refresh-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <section id="metrics" class="metrics" aria-label="Pipeline metrics"></section>
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">OPEN PIPELINE</p><h2>Deals by stage</h2></div><span id="stage-total" class="dim"></span></div>
+        <div id="stages" class="stages"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">FOLLOW-THROUGH</p><h2>Stale deals</h2></div><span id="stale-count" class="dim"></span></div>
+        <div id="stale" class="stale"></div>
+      </section>
+    </main>
+  </body>
+</html>

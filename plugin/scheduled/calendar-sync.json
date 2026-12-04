@@ -1,0 +1,35 @@
+{
+  "name": "calendar_sync",
+  "description": "Sync upcoming events from every configured calendar provider with verified event-read tools. Creates stub contacts for unknown attendees so meeting automations cover external meetings without treating an incomplete query as an empty calendar.",
+  "skill": "calendar-sync",
+  "schedule": "interval",
+  "interval_hours": 2,
+  "active_hours": {
+    "start": "07:00",
+    "end": "18:00",
+    "timezone": "user_configured"
+  },
+  "config": {
+    "lookahead_days": 7,
+    "calendar_query": "all_configured_providers",
+    "calendar_query_status_required": true,
+    "calendar_sources_required": true,
+    "calendar_empty_requires_complete_query": true,
+    "mcp_tool": "sync_calendar_event",
+    "skip_internal_only": true,
+    "min_external_attendees": 1,
+    "steps": [
+      "Call get_company_hub and use connector_expectations.calendar as the minimum expected provider/account inventory. Then enumerate every configured or explicitly expected calendar provider/account and inspect loaded tools. Add an unavailable ledger entry when an expected provider/account lacks bounded event-read capability. Keep email, chat, transcripts, and availability in separate lanes.",
+      "Google Workspace adapter: when loaded, call gcal_list_calendars, filter Google system calendars, then call gcal_list_events for every qualifying calendar using the exact half-open range, singleEvents true, and all supported pages.",
+      "Microsoft 365 adapter: call outlook_calendar_search for every event overlapping the exact range, exhaust supported pages, and call read_resource for every selected event when its result exposes a readable resource. Use the fully hydrated resource as authoritative for attendees, lifecycle, iCalUId, and recurrence identity. Preserve iCalUId unchanged as calendar_event_uid plus the provider occurrence or recurrence-instance key as occurrence_key. Treat attendees as complete only after authoritative full-resource hydration; pass attendees_complete true only when the receiving tool exposes that field and hydration succeeded, otherwise omit it. find_meeting_availability is availability-only and cannot replace event search. Do not use outlook_email_search or chat_message_search as calendar evidence. Classify every attendee with is_internal only from verified current-mailbox and organization-domain context, and set event is_internal_only only when that conclusion is authoritative. Never create prospect contacts or prep briefs for verified internal-only meetings.",
+      "Other provider adapter: use a connector only when its loaded tool descriptions prove bounded event search or listing. Query every configured calendar and exhaust pagination without claiming blanket connector support.",
+      "Record one calendar ledger entry per expected provider/account with provider, opaque account ID when supplied, exact range, complete/partial/unavailable/failed status, pagination_complete, full_reads_complete, resource_enumeration_complete, opaque resources_queried, and items found. Preserve expected resources from connector_expectations. Set resource_enumeration_complete true only when every expected calendar was queried or the provider tool explicitly guarantees full-account scope. If a shared calendar cannot be enumerated or a capped query cannot prove full scope, mark the source partial. The aggregate is complete only when every expected provider/account is complete.",
+      "Merge and deduplicate first by provider-qualified source identity, then normalized title plus start plus end. Preserve opaque connector IDs unchanged and retain connector-supplied source URLs only. Do not discard lifecycle changes before sync.",
+      "For every returned event with stable identity, call sync_calendar_event with the opaque calendar_event_id and separate calendar_provider, title, start, end, attendees, location, description, conference_link, source_account_id, opaque source_calendar_id, source_calendar_name, calendar_event_uid, occurrence_key, and connector-supplied source_url. Pass is_all_day, calendar_status, user_response_status, and is_cancelled only when the connector actually supplied them. Pass attendee is_internal values and event is_internal_only only from verified mailbox/domain context. Pass attendees_complete true only when the tool schema supports it and authoritative full-resource hydration proved the attendee list complete. Sync cancellations, declines, deletions, and attendee removals before filtering. Only after sync, exclude cancelled, deleted, and current-user-declined events from active reporting. Suppress prospect-contact creation, prep, and debrief automation for verified internal-only meetings, but keep their timed events stored and eligible for Morning Brief agendas/counts. Flag all-day events as informational rather than timed meetings requiring prep.",
+      "Report new meetings, contacts created, meetings updated, every expected provider/account, and any partial, unavailable, or failed scope. Never report an empty calendar unless every expected provider/account completed the full range.",
+      "After syncing all returned rows for an exact provider/account range, call reconcile_calendar_snapshot only when that source ledger is complete, resource-enumerated, fully paginated, and account-scoped. Pass every retained event identity and the exact range. Never reconcile a partial, capped, unavailable, failed, or accountless snapshot."
+    ],
+    "fallback_if_no_calendar": "Skip sync and report calendar access unavailable. Do not infer that there are no meetings."
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

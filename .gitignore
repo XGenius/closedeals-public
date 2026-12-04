@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+node-compile-cache/
+
+# Agent workflow markers (written by CI agents, never committed)
+.agent-status
+.agent-questions.md
+.agent-collision.md
+.agent-error.md
+.agent-summary.md
+_tooling/
+.firecrawl/
+
+# Self-host configuration (copy from the .example files)
+worker/wrangler.toml
+worker/.dev.vars
+client/.env.local

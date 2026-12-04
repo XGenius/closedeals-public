@@ -1,0 +1,41 @@
+{
+  "name": "working_hours_sales_automation",
+  "description": "Consolidated hourly automation for verified multi-provider meeting prep, post-meeting follow-up, webhook ingestion, and high-priority follow-up or email draft preparation.",
+  "skill": "working-hours-sales-automation",
+  "schedule": "interval",
+  "interval_minutes": 60,
+  "active_hours": {
+    "start": "08:00",
+    "end": "18:00",
+    "timezone": "user_configured"
+  },
+  "config": {
+    "batch_functions": [
+      "calendar_sync",
+      "pre_meeting_prep",
+      "post_meeting_follow_up",
+      "inbound_queue_processing",
+      "follow_up_email_draft_prep"
+    ],
+    "lookahead_minutes": 120,
+    "post_meeting_lookback_hours": 3,
+    "max_inbound_items_per_run": 20,
+    "skip_internal_only": true,
+    "calendar_query": "all_configured_providers",
+    "calendar_sources_required": true,
+    "email_query": "all_configured_providers",
+    "email_sources_required": true,
+    "prompt_style": "non_blocking",
+    "steps": [
+      "Call get_company_hub and read connector_expectations for the minimum calendar/email provider-account inventories. Then call get_transcript_config and use its saved sources plus auto_process values as the transcript/file inventory. Enumerate every configured or explicitly expected provider/account and build separate capability lanes for calendar, email, files, transcripts, chat, and writes. Add an unavailable ledger entry when an expected enabled source lacks the required read tool; never omit it. Skip auto_process false transcript/file sources without searching, reading, or logging items and report them as configured disabled.",
+      "Calendar: query every expected provider/account from now through 24 hours ahead plus the post-meeting lookback. Discover gcal_list_calendars plus gcal_list_events for Google Calendar. For Microsoft 365, use outlook_calendar_search and call read_resource for every selected event when its result exposes a readable resource. Use the hydrated resource as authoritative for attendees and lifecycle; preserve iCalUId unchanged as calendar_event_uid plus provider occurrence identity. Treat attendees as complete only after authoritative full-resource hydration. Classify attendee is_internal and event is_internal_only only from verified current-mailbox and organization-domain context; never create prospect contacts or prep briefs for verified internal-only meetings, and pass attendees_complete true only when the receiving schema supports it and hydration succeeded. find_meeting_availability is not event evidence. For every expected provider/account record exact range, complete/partial/unavailable/failed status, pagination_complete, full_reads_complete, opaque resources_queried, resource_enumeration_complete, and item count. Preserve expected calendars from connector_expectations. Set resource_enumeration_complete true only after every expected calendar was queried or the connector guarantees full-account scope; unenumerable shared calendars and capped searches are partial. Exhaust pages; shard capped ranges when supported, otherwise mark partial. Never infer an empty calendar from incomplete coverage. Sync every returned lifecycle change before filtering. Pass calendar_status, user_response_status, is_cancelled, and other lifecycle fields only when actually supplied. Exclude cancelled, deleted, current-user-declined, internal-only, and all-day events from prep only after sync.",
+      "Pre-meeting prep: use only non-cancelled, non-deleted, non-declined qualifying events with opaque source IDs plus separate provider metadata, skip meetings already prepped, then refresh each attendee across every expected email provider/account. Discover loaded Gmail search and full-read tools for Google Workspace. For Microsoft 365, use outlook_email_search plus read_resource and query authoritative received/Inbox and Sent scopes separately when supported; otherwise rely only on connector-reported mailbox identity or direction and never guess direction. For every expected provider/account record exact scope, complete/partial/unavailable/failed status, pagination_complete, full_reads_complete, opaque resources_queried, resource_enumeration_complete, and item count. Preserve expected mailboxes/scopes from connector_expectations. Set resource_enumeration_complete true only after every expected resource was queried or the connector guarantees full-account scope; unenumerable shared mailboxes and capped searches are partial. Exhaust pages; shard capped ranges when supported, otherwise mark partial. Call save_relationship_state with source_providers, evidence_sources, and refreshed_at, generate the brief, and use CloseDeals send_email for configured pre-meeting delivery.",
+      "Post-meeting follow-up: use only get_transcript_config sources whose saved auto_process is true; skip false sources as configured disabled without searching, reading, or logging items. Search each enabled expected transcript or meeting-artifact provider/account with verified search and full-read tools. For Microsoft 365, re-query the meeting with outlook_calendar_search and call read_resource when its event exposes a transcript, summary, recording, or artifact; also use sharepoint_search or sharepoint_folder_search plus read_resource. Use chat_message_search plus read_resource only for supplemental Teams context. Discover configured Google Drive or recorder tools. Keep a per-provider/account source ledger with scope, status, pagination, full reads, opaque resources_queried, resource_enumeration_complete, and item count. Preserve stable drive/library/workspace/site source_namespace_id separately from movable folder source_container_id; stable file identity is provider plus account plus namespace plus opaque object ID, so a folder move cannot change identity. If no complete enabled source yields a transcript, ask for notes. Then process notes, create tasks and deal updates, and prepare follow-up copy.",
+      "Webhook ingestion: call get_pending_inbound with max_inbound_items_per_run, classify each payload, update the appropriate CloseDeals records, and call resolve_inbound_item.",
+      "Follow-up preparation: review due tasks and open loops. Before relationship-specific drafting, run targeted search and full reads across every expected email provider/account with verified tools, preserve provider-qualified source evidence, and call save_relationship_state with source_providers, evidence_sources, and refreshed_at.",
+      "Capability-gate every external write immediately before use. Discover the exact loaded Gmail or other provider draft/send/reply/forward tool. For Microsoft 365 mail, use only the matching loaded outlook_create_draft, outlook_create_reply_draft, outlook_create_reply_all_draft, outlook_update_draft, outlook_send_draft, outlook_send_mail, or outlook_forward_mail; for calendar, use only outlook_create_event, outlook_update_event, outlook_delete_event, or outlook_respond_to_event. Require connector/admin policy and user approval, and claim only the action confirmed by a successful tool result.",
+      "Summarize only notable actions, coverage for every expected provider/account, skipped prerequisites, and items needing user input."
+    ]
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

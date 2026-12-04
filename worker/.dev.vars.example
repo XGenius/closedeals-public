@@ -1,0 +1,18 @@
+# Copy to .dev.vars for `wrangler dev`. For a deployed Worker, set each value
+# with `npx wrangler secret put NAME` instead.
+
+# Supabase (required)
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_PUBLIC_KEY=
+
+# Text embeddings for search (required)
+OPENAI_API_KEY=
+
+# Optional. Transactional email through Resend (brief emails).
+# RESEND_API_KEY=
+# RESEND_FROM_EMAIL=
+
+# Optional. Google sign-in and connectors.
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=

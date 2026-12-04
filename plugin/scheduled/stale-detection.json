@@ -1,0 +1,23 @@
+{
+  "name": "stale_detection",
+  "description": "Daily check for stale deals and cold contacts. Alerts the user if items need attention.",
+  "skill": "contact-deal-management",
+  "schedule": "daily",
+  "default_time": "09:00",
+  "config": {
+    "mcp_tool": "detect_stale_items",
+    "alert_threshold": {
+      "stale_deals": 1,
+      "cold_contacts": 3
+    },
+    "auto_create_tasks": false,
+    "notification_style": "non_blocking",
+    "suggestion_actions": [
+      "Draft a follow-up email",
+      "Schedule a check-in call",
+      "Snooze for 7 days",
+      "Dismiss"
+    ]
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

@@ -1,0 +1,294 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Space+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* CloseDeals Brand - Dark First */
+    --cd-green: 167 92% 35%;       /* #0FB395 */
+    --cd-green-light: 167 67% 50%; /* #33CDAD */
+    --cd-green-dark: 169 93% 29%;  /* #04907D */
+
+    --background: 222 48% 7%;      /* #0A0F1C */
+    --foreground: 220 14% 90%;     /* #E5E7EB */
+
+    --card: 222 33% 11%;           /* #111827 */
+    --card-foreground: 220 14% 90%;
+
+    --popover: 222 33% 11%;
+    --popover-foreground: 220 14% 90%;
+
+    --primary: 167 92% 35%;        /* Brand green */
+    --primary-foreground: 222 48% 7%;
+
+    --secondary: 222 27% 15%;      /* #1A2236 */
+    --secondary-foreground: 220 14% 90%;
+
+    --muted: 222 27% 15%;
+    --muted-foreground: 218 11% 62%; /* #9CA3AF */
+
+    --accent: 222 27% 15%;
+    --accent-foreground: 220 14% 90%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 220 14% 90%;
+
+    --border: 222 20% 18%;
+    --input: 222 20% 18%;
+    --ring: 167 92% 35%;
+
+    --radius: 0.75rem;
+
+    /* Additional brand tokens */
+    --cd-dim: 220 9% 46%;         /* #6B7280 */
+    --cd-card-hover: 222 23% 16%; /* #1A2236 */
+    --cd-glow: 0 0 20px rgba(15, 179, 149, 0.15);
+    --cd-glow-strong: 0 0 30px rgba(15, 179, 149, 0.3);
+  }
+
+  /* No light mode - dark-first palette */
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Tabular numbers for data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Space Mono for labels and monospace */
+  .font-mono {
+    font-family: 'Space Mono', ui-monospace, monospace;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+}
+
+@layer components {
+  /* Green glow effect for primary elements */
+  .glow {
+    box-shadow: var(--cd-glow);
+  }
+  .glow-strong {
+    box-shadow: var(--cd-glow-strong);
+  }
+
+  /* Card hover state */
+  .card-hover {
+    @apply transition-colors duration-150;
+  }
+  .card-hover:hover {
+    background-color: hsl(var(--cd-card-hover));
+  }
+}
+
+@layer utilities {
+  .text-dim {
+    color: hsl(var(--cd-dim));
+  }
+}
+
+@layer components {
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: var(--font-display, 'DM Sans', system-ui, sans-serif);
+    font-size: .95rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+  }
+
+  .btn-primary {
+    background: var(--green, #0fb395);
+    color: var(--dark, #0A0F1C);
+    box-shadow: 0 0 24px #0fb3954d, 0 4px 12px #0000004d;
+  }
+
+  .btn-primary:hover {
+    background: var(--green-light, #33cdad);
+    box-shadow: 0 0 40px #0fb39580, 0 8px 24px #0006;
+    transform: translateY(-2px);
+  }
+
+  /* Scoped to .site-nav (the marketing header). A bare `nav` selector here used
+     to leak fixed-bar + blur styling onto every <nav> in the app, including the
+     MinimalLayout shell nav and the Settings sidebar, which pinned them to the
+     top of the viewport behind a blurred overlay. Keep these rules class-scoped
+     so only the marketing header opts in. */
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 16px 0;
+    background: #0a0f1ccc;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--dark-border, rgba(255,255,255,.06));
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .nav-logo-img {
+    height: 30px;
+    width: auto;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted, #9CA3AF);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 500;
+    transition: color .2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--white, #FFFFFF);
+  }
+
+  .nav-cta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .nav-cta .btn {
+    padding: 10px 20px;
+    font-size: .85rem;
+  }
+
+  .nav-login {
+    color: var(--text-muted, #9CA3AF);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 500;
+    transition: color .2s;
+  }
+
+  .nav-login:hover {
+    color: var(--white, #FFFFFF);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--white, #FFFFFF);
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  .mobile-menu-divider {
+    border: none;
+    border-top: 1px solid var(--dark-border, rgba(255,255,255,.06));
+    margin: 4px 0;
+  }
+
+  @media (max-width: 1024px) {
+    .nav-links,
+    .nav-cta {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: block;
+    }
+
+    .mobile-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 24px 20px;
+      background: #0a0f1cf2;
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--dark-border, rgba(255,255,255,.06));
+    }
+
+    .mobile-menu a {
+      color: var(--text-muted, #9CA3AF);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 12px 0;
+      transition: color .2s;
+    }
+
+    .mobile-menu a:hover {
+      color: var(--white, #FFFFFF);
+    }
+
+    .mobile-menu .btn-primary {
+      color: var(--dark, #0A0F1C);
+    }
+
+    .mobile-menu-cta {
+      margin-top: 8px;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .nav-logo-img {
+      height: 24px;
+    }
+  }
+}

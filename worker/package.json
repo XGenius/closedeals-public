@@ -1,0 +1,36 @@
+{
+  "name": "closedeals-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "secret": "wrangler secret put",
+    "test": "vitest",
+    "test:watch": "vitest",
+    "build:app": "tsc -p tsconfig.mcp-app.json && vite build --config vite.mcp-app.config.ts && node scripts/package-mcp-app.mjs"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "0.9.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.1.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@supabase/supabase-js": "^2",
+    "hono": "^4.13.23",
+    "htmlparser2": "^10.1.0",
+    "stripe": "^17",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5",
+    "@types/node": "^20.19.0",
+    "jsdom": "^24.1.3",
+    "typescript": "^5",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4"
+  }
+}

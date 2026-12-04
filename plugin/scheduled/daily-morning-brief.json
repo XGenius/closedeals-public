@@ -1,0 +1,44 @@
+{
+  "name": "daily_morning_brief",
+  "description": "Generate and deliver the morning sales brief with verified multi-provider calendar and email context, pending tasks, overdue follow-ups, and pipeline highlights.",
+  "skill": "morning-brief",
+  "schedule": "user_preferred_time",
+  "default_time": "07:00",
+  "retry_on_miss": true,
+  "retry_window_minutes": 120,
+  "config": {
+    "calendar_query": "all_configured_providers",
+    "calendar_query_status_required": true,
+    "calendar_sources_required": true,
+    "calendar_empty_requires_complete_query": true,
+    "email_query": "all_configured_providers",
+    "email_query_status_required": true,
+    "email_sources_required": true,
+    "email_lookback_hours": 24,
+    "provider_identity": "provider_plus_opaque_connector_ids",
+    "source_url_policy": "preserve_connector_supplied_only",
+    "include_tomorrow_preview": true,
+    "include_week_summary": true,
+    "include_horizon": true,
+    "steps": [
+      "Call get_company_hub and read connector_expectations. Treat every saved calendar and email provider/account as expected even when its native tool is missing in this session. Enumerate every configured or explicitly expected calendar provider/account and add an unavailable calendar_sources row when event reads are missing. Query the exact half-open two-day local range from today at 00:00 through the day after tomorrow at 00:00 so Today and Tomorrow are covered. For Google Calendar, use gcal_list_calendars plus gcal_list_events for every qualifying calendar and exhaust all pages. For Microsoft 365, use outlook_calendar_search, exhaust pages, and call read_resource for every selected event when its result exposes a readable resource. Use the hydrated resource as authoritative for attendees and lifecycle. Preserve iCalUId unchanged as calendar_event_uid plus provider occurrence identity. Treat attendees as complete only after authoritative full-resource hydration. Classify attendees as internal only from verified current-mailbox and organization-domain context, and treat an event as internal-only only when that conclusion is authoritative. Keep verified internal-only timed meetings in the agenda and meeting count, but never create prospect contacts or sales-prep content for them. find_meeting_availability cannot replace event search. Shard capped ranges when supported; otherwise mark that provider/account partial. Filter cancelled, deleted, and current-user-declined events before building calendar_events. Pass is_all_day, calendar_status, user_response_status, and is_cancelled only when actually supplied.",
+      "Build calendar_sources with one entry per expected provider/account using provider, optional account_id, query_status, query_range_start, query_range_end, opaque resources_queried, resource_enumeration_complete, pagination_complete, full_reads_complete, raw items_found, normalized items_supplied, and optional error_code. Preserve expected resources from connector_expectations. Set resource_enumeration_complete true only after every expected calendar was queried or the tool explicitly guarantees full-account scope; if a shared calendar cannot be enumerated or a capped query cannot prove full scope, mark partial. Attribute every retained deduplicated event to one source so items_supplied sums to calendar_events length. Never say there are no meetings unless every expected provider/account completed the full two-day range and the merged timed-event list for today, including verified internal-only timed meetings, is empty.",
+      "Before building the final calendar_events payload, call sync_calendar_event for every returned event row, including active events and supplied cancellation, deletion, decline, or attendee-removal lifecycle rows. Use opaque calendar_event_id, separate calendar_provider/account/calendar metadata, connector-supplied source_url, iCalUId as calendar_event_uid, and connector-supplied occurrence_key. Pass lifecycle fields only when supplied. Pass attendee is_internal and event is_internal_only only from verified mailbox/domain context, and pass attendees_complete true only when the receiving schema supports it and full-resource hydration proved completeness. Sync all rows before filtering cancelled, deleted, or current-user-declined events from the brief. Retain internal-only timed meetings in calendar_events and the agenda/count while suppressing prospect-contact creation and sales prep for them.",
+      "After every event from a provider/account has been synced, call reconcile_calendar_snapshot only for a ledger row that is complete, inventory-enumerated, and account-scoped. Pass its exact query range and every retained event identity. Never reconcile partial, capped, unavailable, failed, or accountless snapshots. This retires stored events omitted by connector search, including deletions that are absent from search results.",
+      "Enumerate every configured or explicitly expected email provider/account and add an unavailable email_sources row when search or full reads are missing. Capture email_query_as_of immediately before the first email provider query and use it as the shared upper bound. Query the preceding 24 hours from every capable expected source. Discover loaded Gmail search and full-message or full-thread readers for Google Workspace. For Microsoft 365, use outlook_email_search plus read_resource and query authoritative received/Inbox and Sent scopes separately when supported; otherwise use connector-reported mailbox identity or direction, and never guess direction. Exhaust pages, shard capped ranges when supported, and mark incomplete sources partial.",
+      "Build email_sources with one entry per expected provider/account using provider, optional account_id, query_status, query_range_start, query_range_end, opaque resources_queried, resource_enumeration_complete, pagination_complete, full_reads_complete, raw items_found, normalized items_supplied, and optional error_code. Preserve expected resources from connector_expectations. Set resource_enumeration_complete true only after every expected mailbox/scope was queried or the tool explicitly guarantees full-account scope; if a shared mailbox cannot be enumerated or a capped query cannot prove full scope, mark partial. Attribute every retained message to one source so items_supplied sums to recent_emails length. Treat snippets as locators, exhaust pagination, and fully read each selected message or conversation used for categorization or recommendations.",
+      "Normalize every retained email with the stable provider key, opaque account_id, raw opaque message_id, supplied RFC internetMessageId unchanged as internet_message_id, opaque conversation_id, and connector-supplied source_url. For Microsoft 365, map a supplied boolean isRead or is_read to is_unread = !isRead; omit is_unread when no authoritative read flag exists. Never parse, transform, or fabricate an ID or synthesize a provider link.",
+      "Call generate_morning_brief with calendar_events, calendar_query_status, calendar_sources, recent_emails, email_query_as_of, email_query_status, and email_sources. Calendar events use provider, account_id, calendar_id, event_id, and connector-supplied source_url; emails use provider, account_id, raw message_id, supplied internet_message_id, conversation_id, is_unread, and connector-supplied source_url. Present explicit caveats for every incomplete provider/account.",
+      "Render the brief as a CloseDeals artifact by calling get_artifact_style with kind morning_brief and following it. Email delivery below is separate and unchanged."
+    ],
+    "email_delivery": {
+      "enabled": true,
+      "tool": "send_email",
+      "email_type": "morning_brief",
+      "instruction": "After generating the brief, render the brief body as simple semantic HTML and call send_email with email_type='morning_brief' plus the exact calendar_verification returned by generate_morning_brief. Name the day inside every empty-calendar sentence using the literal word today or tomorrow, never a weekday name or a date. Never send an empty-calendar claim about today, or one that names no day, unless calendar_verification.empty_day_verified is true, and never send one about tomorrow unless calendar_verification.is_complete is true. This CloseDeals transactional delivery is separate from connector mailbox writes."
+    },
+    "calendar_range": "two_local_days_half_open_today_midnight_to_day_after_tomorrow_midnight",
+    "email_query_as_of_required": true
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

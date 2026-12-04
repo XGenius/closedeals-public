@@ -1,0 +1,39 @@
+{
+  "name": "pre_meeting_prep",
+  "description": "Generate pre-meeting intelligence briefs for upcoming external meetings using every configured calendar and email provider with verified native read capabilities.",
+  "skill": "meeting-prep",
+  "schedule": "interval",
+  "interval_minutes": 60,
+  "active_hours": {
+    "start": "07:00",
+    "end": "18:00",
+    "timezone": "user_configured"
+  },
+  "config": {
+    "lookahead_minutes": 120,
+    "skip_if_already_prepped": true,
+    "skip_internal_only": true,
+    "min_external_attendees": 1,
+    "calendar_query": "all_configured_providers",
+    "calendar_sources_required": true,
+    "email_query": "all_configured_providers",
+    "email_sources_required": true,
+    "steps": [
+      "Call get_company_hub and use connector_expectations.calendar and connector_expectations.email as the minimum expected provider/account and resource inventories. Then enumerate every configured or explicitly expected calendar provider/account and inspect loaded tools. Add an unavailable ledger entry when an expected provider/account lacks bounded event-read capability. Query the exact half-open lookahead range and record complete, partial, unavailable, or failed plus pagination_complete, full_reads_complete, resource_enumeration_complete, opaque resources_queried, and item count for every expected provider/account. Set resource_enumeration_complete true only after every expected calendar was queried or the provider explicitly guarantees full-account scope; unenumerable shared calendars and capped searches that cannot prove scope are partial.",
+      "Google Workspace calendar adapter: when loaded, call gcal_list_calendars, filter Google system calendars, then call gcal_list_events for every qualifying calendar with exact bounds, singleEvents true, and all supported pages.",
+      "Microsoft 365 calendar adapter: call outlook_calendar_search for overlapping events, exhaust supported pages, and call read_resource for every selected event when its result exposes a readable resource. Use the hydrated resource as authoritative for attendees and lifecycle, preserve iCalUId unchanged as calendar_event_uid plus provider occurrence identity, and treat attendees as complete only after authoritative full-resource hydration. Classify attendee is_internal and event is_internal_only only from verified current-mailbox and organization-domain context; never create prospect contacts or prep briefs for verified internal-only meetings. find_meeting_availability, outlook_email_search, and chat_message_search cannot replace event search.",
+      "Use another calendar connector only when its loaded tools prove bounded event reads. Never treat a partial provider query as an empty calendar.",
+      "Merge and deduplicate by provider-qualified source identity. Sync lifecycle changes, then exclude cancelled, deleted, current-user-declined, internal-only, and all-day events before filtering external meetings starting within lookahead_minutes.",
+      "For every returned event lifecycle change, call sync_calendar_event with opaque calendar_event_id, separate calendar_provider, available source_account_id, source_calendar_id, source_calendar_name, calendar_event_uid, occurrence_key, and connector-supplied source_url. Pass calendar_status, user_response_status, is_cancelled, and other lifecycle fields only when the connector actually supplied them. Pass attendee is_internal values and event is_internal_only only when authoritative. Pass attendees_complete true only when the tool schema supports it and authoritative full-resource hydration proved the attendee list complete. Never parse an opaque ID or synthesize a URL. Do not prep cancelled, deleted, or declined events.",
+      "Skip meetings already prepped by checking the CloseDeals meeting record for an existing intelligence brief.",
+      "For each external attendee, enumerate every configured or explicitly expected email provider/account. Add an unavailable ledger entry when an expected provider/account lacks search or full-read capability; query every capable expected provider/account. Each email ledger row must include opaque resources_queried plus resource_enumeration_complete. Preserve expected mailboxes/scopes from connector_expectations; set resource_enumeration_complete true only after every expected resource was queried or the connector guarantees full-account scope. An unenumerable shared mailbox or capped search is partial. Discover loaded Gmail search and full-thread or full-message readers for Google Workspace. For Microsoft 365, use outlook_email_search plus read_resource and query authoritative received/Inbox and Sent scopes separately when supported; otherwise rely only on connector-reported mailbox identity or direction and never guess direction. Use another provider only when its loaded tools prove the capability.",
+      "Exhaust pagination, shard capped ranges when supported, and fully read selected conversations; otherwise mark that provider/account partial. Call save_relationship_state with the distilled relationship_state, source_providers entries for every expected provider/account, opaque-ID and connector-URL evidence_sources entries, and refreshed_at.",
+      "Call generate_meeting_brief with meeting details, attendee emails, and fully read relationship context. Render the brief as a CloseDeals artifact by calling get_artifact_style with kind call_prep and following it, and surface it as a non-blocking notification.",
+      "If configured, call CloseDeals send_email with email_type='pre_meeting', meeting_id, subject, and semantic HTML. For any separate native connector write, Discover the exact loaded Gmail or other provider draft/send/reply/forward tool. For Microsoft 365 mail, use only the matching loaded outlook_create_draft, outlook_create_reply_draft, outlook_create_reply_all_draft, outlook_update_draft, outlook_send_draft, outlook_send_mail, or outlook_forward_mail; for calendar, use only outlook_create_event, outlook_update_event, outlook_delete_event, or outlook_respond_to_event. Require connector/admin policy and user approval, and claim only the action confirmed by a successful tool result."
+    ],
+    "prompt_style": "non_blocking",
+    "max_preps_per_day": 10,
+    "fallback_if_no_calendar": "Skip prep and report that calendar events could not be verified. Never infer that there are no meetings."
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

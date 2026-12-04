@@ -1,0 +1,27 @@
+{
+  "name": "transcript_folder_watch",
+  "description": "Check every configured transcript, meeting-artifact, or file provider with verified search and full-read tools for new sales-relevant meeting content.",
+  "skill": "transcript-auto-processing",
+  "schedule": "interval",
+  "interval_minutes": 60,
+  "config": {
+    "lookback_hours": 24,
+    "max_files_per_run": 10,
+    "source_query": "all_configured_transcript_and_file_providers",
+    "source_query_ledger_required": true,
+    "mcp_tool": "get_transcript_config",
+    "silent_when_empty": true,
+    "steps": [
+      "Call get_company_hub for saved connector expectations, then call get_transcript_config before enumerating sources. Use the returned source list and each saved auto_process value as the transcript/file source inventory. Enumerate every configured or explicitly expected direct-recorder, meeting-artifact, or file provider/account, inspect loaded tools, and add an unavailable ledger entry when an expected enabled source lacks search or full-read capability. A connector name alone is not proof of support. Process only sources whose saved auto_process is true. Skip auto_process false sources without searching, reading, or logging their items, and report them as configured disabled rather than unavailable.",
+      "Microsoft 365 adapter: use outlook_calendar_search to locate matching meetings and call read_resource when an event exposes a transcript, summary, recording, or artifact. Also use sharepoint_folder_search for confirmed transcript locations or sharepoint_search for bounded discovery, then call read_resource for every selected OneDrive or SharePoint item. Use chat_message_search plus read_resource only for supplemental Teams context.",
+      "Google Workspace adapter: discover the loaded Drive search and file-read tools, search only confirmed transcript folders or likely files, exhaust pagination, and fully read selected resources.",
+      "Other provider adapter: use a direct recorder or file connector only when its loaded tool descriptions prove bounded search and full transcript or resource reads.",
+      "Record one source-ledger entry per expected provider/account with exact scope, complete/partial/unavailable/failed status, pagination_complete, full_reads_complete, opaque resources_queried, resource_enumeration_complete, and items found. Preserve expected resources from connector_expectations. Set resource_enumeration_complete true only after every expected resource was queried or the connector guarantees full-account scope; otherwise mark partial.",
+      "Preserve provider, opaque account, stable drive/library/workspace/site source_namespace_id, movable folder provenance source_container_id, opaque source_object_id, and connector-supplied source URLs. Stable identity is provider plus account plus namespace plus object ID, so a folder move must not change identity. Never parse IDs or manufacture provider links. Before reading or processing an item, call check_processed_transcript with source_provider, source_account_id, source_namespace_id, source_container_id, and source_object_id. A failed prior attempt returns processed false and retryable true; retry it rather than suppressing it.",
+      "For an unprocessed item, fully read it, match it to a meeting using provider-qualified evidence and timing, and call upload_document with exact provenance fields source_provider, source_account_id, source_namespace_id, source_container_id, source_object_id, connector-supplied source_url, source_modified_at, and source_version. Run process_meeting_notes when the match is sufficiently confident.",
+      "After every attempted item, call log_processed_transcript with the same provider-qualified identity including source_namespace_id and source_container_id, source_name, source_url, matched meeting when available, completed/failed/skipped status, processing notes, and records created.",
+      "Stay silent only when every expected provider/account completed and no new content was found. Report unavailable, partial, failed, or permission-gated coverage."
+    ]
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

@@ -1,0 +1,27 @@
+# Copy to wrangler.toml and fill in the values for your own Cloudflare account.
+# wrangler.toml is git-ignored. Secrets are set with `wrangler secret put`, never here.
+name = "closedeals-api"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Find it in the Cloudflare dashboard, or run `npx wrangler whoami`.
+account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
+
+# Gives you https://closedeals-api.<your-subdomain>.workers.dev with no DNS work.
+# Add [[routes]] entries for your own domain once the basics work.
+workers_dev = true
+
+# Stamp the build SHA into src/buildInfo.ts before bundling.
+[build]
+command = "npm run build:app && node scripts/gen-build-info.mjs"
+
+[vars]
+NODE_ENV = "production"
+# The public origin of YOUR web app. Used for OAuth and MCP discovery URLs and
+# for links in email. No trailing slash.
+APP_URL = "https://closedeals.example.com"
+
+[observability]
+enabled = true
+head_sampling_rate = 1

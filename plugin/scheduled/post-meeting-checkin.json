@@ -1,0 +1,35 @@
+{
+  "name": "post_meeting_checkin",
+  "description": "Check for recently ended synced meetings, look for meeting notes or transcripts through verified native connector tools, and prepare a post-meeting debrief. Runs hourly during business hours.",
+  "skill": "post-meeting-debrief",
+  "schedule": "interval",
+  "interval_minutes": 60,
+  "active_hours": {
+    "start": "08:00",
+    "end": "18:00",
+    "timezone": "user_configured"
+  },
+  "config": {
+    "lookback_hours": 4,
+    "skip_if_already_debriefed": true,
+    "mcp_tool": "get_todays_meetings",
+    "prompt_style": "non_blocking",
+    "max_prompts_per_day": 10,
+    "transcript_query": "all_configured_providers",
+    "transcript_query_ledger_required": true,
+    "steps": [
+      "For each recently ended external meeting not yet debriefed, call get_company_hub for connector expectations and then get_transcript_config before enumerating sources. Use the returned source list and auto_process values as the transcript/file inventory. Search and process only sources whose saved auto_process is true; skip auto_process false sources without reading or logging items and report them as configured disabled. Enumerate every enabled configured or explicitly expected direct-recorder, meeting-artifact, and file provider/account, inspect loaded tools, and add an unavailable ledger entry when an expected enabled source lacks search or full-read capability.",
+      "For Microsoft 365, re-query the meeting with outlook_calendar_search and call read_resource when its event exposes a transcript, summary, recording, or artifact. Also use sharepoint_search or sharepoint_folder_search plus read_resource for configured OneDrive or SharePoint meeting artifacts. Use chat_message_search plus read_resource only for supplemental Teams context.",
+      "For Google Workspace or another provider, discover and use only loaded tools that prove bounded transcript or file search and full reads.",
+      "Keep one transcript-ledger entry per expected provider/account with exact scope, complete/partial/unavailable/failed status, pagination_complete, full_reads_complete, opaque resources_queried, resource_enumeration_complete, and item count. Preserve expected resources from connector_expectations; true requires every expected resource or connector-guaranteed full-account scope, otherwise mark partial. Preserve stable drive/library/workspace/site source_namespace_id separately from movable folder source_container_id. Stable file identity is provider plus account plus namespace plus opaque object ID, so a folder move cannot change identity. Preserve opaque IDs with separate provider metadata plus connector-supplied source URLs. Ask for notes when no complete source yields a transcript.",
+      "Process the transcript or user notes and render the debrief as a CloseDeals artifact by calling get_artifact_style with kind debrief and following it. Then Discover the exact loaded Gmail or other provider draft/send/reply/forward tool. For Microsoft 365 mail, use only the matching loaded outlook_create_draft, outlook_create_reply_draft, outlook_create_reply_all_draft, outlook_update_draft, outlook_send_draft, outlook_send_mail, or outlook_forward_mail; for calendar, use only outlook_create_event, outlook_update_event, outlook_delete_event, or outlook_respond_to_event. Require connector/admin policy and user approval, and claim only the action confirmed by a successful tool result."
+    ],
+    "email_delivery": {
+      "enabled": true,
+      "tool": "send_email",
+      "email_type": "post_meeting",
+      "instruction": "After the debrief, render a post-meeting summary and call CloseDeals send_email with email_type='post_meeting' and the meeting_id. This transactional delivery is separate from connector mailbox writes."
+    }
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "inbound_queue_processing",
+  "description": "Hourly webhook ingestion. External webhooks only enqueue raw payloads in the database; this task is where Claude claims pending rows, interprets them, creates or updates CloseDeals records, and resolves queue items.",
+  "skill": "inbound-data-processing",
+  "schedule": "interval",
+  "interval_minutes": 60,
+  "config": {
+    "max_items_per_run": 20,
+    "mcp_tool": "get_pending_inbound",
+    "resolution_tool": "resolve_inbound_item",
+    "silent_when_empty": true,
+    "steps": [
+      "Call get_pending_inbound with limit 20. If no items are returned, stay silent.",
+      "For each claimed item, inspect source, headers, raw_payload, and created_at.",
+      "Infer whether the payload represents a new lead, contact update, company signal, deal or opportunity signal, activity, meeting, follow-up task, or another sales event.",
+      "Search existing CloseDeals records before creating anything so duplicates are avoided.",
+      "Use the appropriate CloseDeals tools to create or update contacts, companies, deals, activities, and tasks.",
+      "Call resolve_inbound_item for every claimed item with status completed, failed, or skipped, clear processing_notes, and records_created when records were created or updated.",
+      "Only summarize when at least one item was processed or failed."
+    ],
+    "architecture_note": "Incoming webhook requests POST to /v1/inbound/:token and insert pending rows into inbound_queue. Claude ingests webhook data through scheduled or on-demand queue processing."
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}

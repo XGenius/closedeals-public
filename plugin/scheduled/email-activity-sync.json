@@ -1,0 +1,48 @@
+{
+  "name": "email_activity_sync",
+  "description": "Pull recent email from every configured provider with verified search and full-read tools, import normalized activity with a safe rolling overlap, and refresh current relationship state for high-signal contacts or deals.",
+  "skill": "email-import",
+  "schedule": "interval",
+  "interval_hours": 4,
+  "config": {
+    "email_lookback_days": 7,
+    "max_emails_per_sync": 100,
+    "email_query": "all_configured_providers",
+    "email_query_status_required": true,
+    "email_sources_required": true,
+    "mcp_tool": "import_email_batch",
+    "relationship_state_tool": "save_relationship_state",
+    "create_new_contacts": true,
+    "dedupe_by": [
+      "source_provider",
+      "source_account_id",
+      "internet_message_id",
+      "message_id",
+      "conversation_id"
+    ],
+    "targeted_relationship_refresh": true,
+    "targeted_refresh_limit": 10,
+    "full_read_required": true,
+    "source_url_policy": "preserve_connector_supplied_only",
+    "exclude_automated": true,
+    "steps": [
+      "Call get_company_hub and use connector_expectations.email as the minimum expected provider/account inventory. Then enumerate every configured or explicitly expected email provider/account and inspect loaded tools. Add an unavailable ledger entry when an expected provider/account lacks bounded search or full-message or full-conversation reads.",
+      "Google Workspace adapter: discover the loaded Gmail identity, search, and full-thread or full-message tools. Search the 7-day rolling overlap, exhaust supported pagination, and fully read selected evidence.",
+      "Microsoft 365 adapter: call outlook_email_search with explicit 7-day bounds and configured mailbox scope. Query authoritative received/Inbox and Sent scopes separately when the tool supports folder or scope filtering, exhaust supported pages, and call read_resource for every selected message or conversation. After hydration, preserve the raw opaque source message ID as message_id and preserve the stable RFC internetMessageId unchanged as internet_message_id when supplied. Never parse, transform, or fabricate either ID. Set direction from the authoritative scope or connector report. If neither mailbox identity nor direction can be established, mark the source partial and do not import ambiguous rows.",
+      "Other provider adapter: use only a connector whose loaded tool descriptions prove bounded search and full reads. Do not claim blanket support.",
+      "If a connector caps or truncates the 7-day range, split it into smaller non-overlapping ranges when supported. If full coverage still cannot be completed, mark that provider partial. max_emails_per_sync limits each import operation, not query verification.",
+      "Record one ledger entry per expected provider/account with exact range, complete/partial/unavailable/failed status, pagination_complete, full_reads_complete, resource_enumeration_complete, opaque resources_queried, and items found. Preserve expected mailbox/scope resources from connector_expectations. Set resource_enumeration_complete true only when every expected resource was queried or the provider explicitly guarantees full-account scope; an unenumerable shared mailbox or capped search that cannot prove scope is partial. The aggregate is complete only when every expected provider/account is complete.",
+      "Normalize exact import_email_batch fields: from, optional from_name, optional to, optional to_name, subject, ISO date, optional body_preview, optional thread_id, source_provider, opaque source_account_id, raw opaque message_id for source access, stable internet_message_id when the connector supplied RFC internetMessageId, opaque conversation_id, and connector-supplied source_url. Prefer internet_message_id for duplicate detection when present, while retaining message_id for source access. On every message, pass mailbox_email for the exact mailbox/account that produced it, or pass direction only when the connector reports inbound/outbound authoritatively. Use the legacy batch user_email fallback only when the entire batch comes from one mailbox. Never mix provider accounts while relying on one batch user_email. Keep IDs opaque and never parse, fabricate, or synthesize a provider URL.",
+      "Import manageable batches through import_email_batch. Treat the rolling import as discovery, then run targeted multi-provider relationship refresh for the highest-signal contacts or deals. Call save_relationship_state with the distilled relationship_state plus source_providers, evidence_sources, and refreshed_at.",
+      "Summarize coverage for every expected provider/account and any incomplete scope. Never turn a partial, unavailable, or failed query into a claim that no email exists."
+    ],
+    "query_completion_policy": "exhaust_pages_or_shard_range_else_partial",
+    "provider_neutral_exclusions": [
+      "newsletters",
+      "automated",
+      "transactional",
+      "configured_domains"
+    ]
+  },
+  "prompt_contract_version": "2026-08-20-provider-native-v1"
+}
