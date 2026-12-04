@@ -63,11 +63,26 @@ npx wrangler pages deploy dist/client --project-name closedeals-app
 
 Single-page apps need a fallback so deep links load. Add a file `dist/client/_redirects` containing `/*    /index.html   200` before you deploy.
 
-## 4. Connect Claude
+## 4. Connect your assistant
 
-Add a custom connector in Claude that points at `https://YOUR-APP-ORIGIN/mcp`. The Worker has to answer on that path. On Cloudflare that means either `[[routes]]` entries in `wrangler.toml` for `your-domain.com/mcp*`, `your-domain.com/oauth/*`, `your-domain.com/v1/inbound*` and `your-domain.com/.well-known/*`, with the Pages app serving everything else, or pointing the connector at the `workers.dev` URL directly. Start with `workers.dev` and move to your own domain once it works.
+The Worker has to answer on `/mcp`, `/oauth/*`, `/v1/inbound*` and `/.well-known/*`. On Cloudflare that means either `[[routes]]` entries in `wrangler.toml` for `your-domain.com/mcp*`, `your-domain.com/oauth/*`, `your-domain.com/v1/inbound*` and `your-domain.com/.well-known/*`, with the Pages app serving everything else, or using the `workers.dev` URL directly. Start with `workers.dev` and move to your own domain once it works.
 
-Claude, ChatGPT and Codex each run their own OAuth flow against `/oauth/*`. Sign in to your web app first, then connect.
+Sign in to your web app first. Its AI Assistant Connector page (`/connectors`) shows these steps with your addresses filled in.
+
+**Claude.** In Claude, open Settings, Connectors, and add a custom connector with the URL `https://YOUR-APP-ORIGIN/mcp`. Connect, sign in, and approve. The skills (call prep, debriefs, morning brief and more) come through the connector, so there is nothing else to install.
+
+**ChatGPT.** In ChatGPT, open Settings, Connectors, and create a custom connector. If you do not see the option, turn on Developer mode under Advanced first. Name it CloseDeals, use the URL `https://YOUR-APP-ORIGIN/mcp?surface=openai`, choose OAuth, then sign in and approve.
+
+**Codex.** In a terminal:
+
+```bash
+codex mcp add closedeals --url "https://YOUR-APP-ORIGIN/mcp?surface=openai"
+codex mcp login closedeals
+```
+
+Then start a new Codex session.
+
+Each assistant runs its own OAuth flow against `/oauth/*` and registers itself, so there is nothing to set up per assistant on the server. To check any of them, ask it: "Let's set up my CloseDeals integration."
 
 ## Known rough edges
 
